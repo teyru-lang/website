@@ -170,9 +170,7 @@
           <div class="fact">
             <dt data-i18n="factDigestLabel">Digests and bytes</dt>
             <dd data-i18n="factDigestText">
-              MessageDigest (MD5, SHA-1, SHA-224/256/384/512), CRC32 and HexFormat are
-              implemented in Teyru, and the buffered and binary streams speak Java's modified
-              UTF-8. There is a Scanner too.
+              MessageDigest (MD5, SHA-1, SHA-224/256/384/512), HMAC (`javax.crypto.Mac`), the system CSPRNG (`SecureRandom`), `Cipher` (AES in ECB/CBC/CTR/GCM and RSA PKCS#1), RSA `Signature` signing and verification, `KeyFactory` (X.509/PKCS#8), X.509 certificate parsing (`CertificateFactory`/`X509Certificate` — the parsed fields of an RSA certificate; no chain verification and no KeyStore/PKCS#12), CRC32 and HexFormat are implemented in Teyru with no OpenSSL linked; the buffered and binary streams speak Java's modified UTF-8, and there is a Scanner too.
             </dd>
           </div>
           <div class="fact">
@@ -191,7 +189,6 @@
               ZoneId, ZoneOffset, ZoneRules and ZonedDateTime are written in Teyru over the
               host's own IANA database — a distribution that ships a new zone gets it for
               free, and a host with no tzdata gets a named refusal instead of a wrong offset.
-              It was the last gap the standard library's own list had.
             </dd>
           </div>
           <div class="fact">
@@ -251,7 +248,37 @@
             <dd data-i18n="factThreadsText">
               Real operating system threads, real synchronized (the method modifier too) and
               Object.wait/notify, plus executors, latches, atomics and a concurrent map —
-              those last ones are monitors, not lock-free.
+              those last ones are monitors, not lock-free. `ForkJoinPool` with `RecursiveTask`/`RecursiveAction` is a real pool whose joining workers help drain the queue; it has one shared deque rather than per-worker deques with stealing, the common pool is sized 2, and cancel never interrupts.
+            </dd>
+          </div>
+          <div class="fact">
+            <dt data-i18n="factCharsetLabel">Charsets</dt>
+            <dd data-i18n="factCharsetText">
+              `java.nio.charset.Charset` and `StandardCharsets` cover the six encodings the JDK names — UTF-8, UTF-16, UTF-16BE, UTF-16LE, US-ASCII and ISO-8859-1. Malformed input is replaced as the JDK's decoders replace it; any other charset name is refused by name.
+            </dd>
+          </div>
+          <div class="fact">
+            <dt data-i18n="factFileLabel">Files and channels</dt>
+            <dd data-i18n="factFileText">
+              `FileChannel` is a random-access file over a plain descriptor (positioned reads and writes go through pread/pwrite), alongside heap `ByteBuffer`s, non-blocking socket and datagram channels and a `Selector` on poll(2). No direct buffers or memory mapping, and file locking is not held: `tryLock` answers null.
+            </dd>
+          </div>
+          <div class="fact">
+            <dt data-i18n="factSseLabel">Server-sent events</dt>
+            <dd data-i18n="factSseText">
+              An `EventSource` client delivers each SSE event as its blank line arrives, chunked framing read a chunk at a time. It does not reconnect on its own: `retry:` is parsed and carried, and reconnecting is the caller's loop.
+            </dd>
+          </div>
+          <div class="fact">
+            <dt data-i18n="factSqlLabel">JDBC and SQLite</dt>
+            <dd data-i18n="factSqlText">
+              `DriverManager.getConnection("jdbc:sqlite:&lt;path&gt;")` opens SQLite — a file path or `:memory:` — with `Connection`, `Statement`, `PreparedStatement` and `ResultSet`, transactions passed through to SQLite's BEGIN/COMMIT/ROLLBACK. Only `jdbc:sqlite:` URLs are accepted, and the library is loaded at run time: where libsqlite3 is absent (or on Windows) the answer is a named `SQLException`, not a silent empty database.
+            </dd>
+          </div>
+          <div class="fact">
+            <dt data-i18n="factTraceLabel">Stack traces</dt>
+            <dd data-i18n="factTraceText">
+              `Throwable.getStackTrace()` and `printStackTrace()` name the class and method of each frame, recovered from the C call stack. There is no file or line to name — generated code is C — so frames print as `(Native Method)` and `getLineNumber()` answers -2.
             </dd>
           </div>
           <div class="fact">

@@ -46,6 +46,16 @@ export type MessageKey =
   | "factJsonText"
   | "factGcLabel"
   | "factGcText"
+  | "factCharsetLabel"
+  | "factCharsetText"
+  | "factFileLabel"
+  | "factFileText"
+  | "factSseLabel"
+  | "factSseText"
+  | "factSqlLabel"
+  | "factSqlText"
+  | "factTraceLabel"
+  | "factTraceText"
   | "footerDocs"
   | "footerGithub"
   | "themeLabel"
@@ -93,13 +103,13 @@ const zhTW: Messages = {
     "以 Teyru 本身撰寫，與每個程式一起編譯與檢查：集合、Gson 形狀的 JSON 綁定、規則表達式（前後視、反向參考、具名群組、佔有量詞、`\\p{...}`）、stream、時間與文字、地區化（每個 locale 的數字、貨幣與日期 pattern 讀自 OpenJDK 21），以及四個資料格式——CSV、TOML 1.0、XML 1.0 與 YAML 1.2，各自拒絕它沒實作的建構（XML 的 `DOCTYPE` 是防 XXE 的具名拒絕），以及執行器與同步器——`CompletableFuture`、`ReentrantReadWriteLock`、`Exchanger`、`Semaphore`、`CountDownLatch`，全部是監視器而不是 lock-free。",
   factDigestLabel: "摘要與位元組",
   factDigestText:
-    "MessageDigest（MD5、SHA-1、SHA-224／256／384／512）、HMAC（`javax.crypto.Mac`）、系統 CSPRNG（`SecureRandom`）、`Cipher`（AES 的 ECB／CBC／CTR／GCM 與 RSA PKCS#1）、RSA `Signature` 驗證、`KeyFactory`（X.509／PKCS#8）、CRC32 與 HexFormat 都在 Teyru 裡實作，不連結 OpenSSL；緩衝與二進位資料流說 Java 的 modified UTF-8，還有一個 Scanner。",
+    "MessageDigest（MD5、SHA-1、SHA-224／256／384／512）、HMAC（`javax.crypto.Mac`）、系統 CSPRNG（`SecureRandom`）、`Cipher`（AES 的 ECB／CBC／CTR／GCM 與 RSA PKCS#1）、RSA `Signature` 簽章與驗證、`KeyFactory`（X.509／PKCS#8）、X.509 解析、驗證與鏈驗證（`CertificateFactory`／`X509Certificate`，RSA）與 JKS `KeyStore`（PKCS#12 具名拒絕）、CRC32 與 HexFormat 都在 Teyru 裡實作，不連結 OpenSSL；緩衝與二進位資料流說 Java 的 modified UTF-8，還有一個 Scanner。",
   factZipLabel: "壓縮",
   factZipText:
     "deflate 與 gzip 以 Teyru 撰寫。level 0 的輸出與 zlib 逐位元組相同，兩邊也互通：它解得開 JDK 在 level 0、1、6、9 的輸出，JDK 也解得開它的。誠實的那一半：level 6 大約比 zlib 大 1.5%、慢 2.8 倍（量測）——會去對的人自己也會發現。",
   factZoneLabel: "時區",
   factZoneText:
-    "ZoneId、ZoneOffset、ZoneRules 與 ZonedDateTime 以 Teyru 撰寫，讀主機自己的 IANA 資料庫——發行版換上新的時區就自動生效；沒有 tzdata 的主機拿到的是具名拒絕，不是錯誤的偏移。它曾是標準程式庫那份「少了什麼」清單上的最後一條。",
+    "ZoneId、ZoneOffset、ZoneRules 與 ZonedDateTime 以 Teyru 撰寫，讀主機自己的 IANA 資料庫——發行版換上新的時區就自動生效；沒有 tzdata 的主機拿到的是具名拒絕，不是錯誤的偏移。",
   factLombokLabel: "標註",
   factLombokText: "相容 Lombok，在語意分析階段展開成一般的成員。",
   factWebLabel: "Web 框架",
@@ -116,17 +126,32 @@ const zhTW: Messages = {
     "HttpRequest.multipart(name) 取回 multipart 表單裡的那個部分，型別是 MultipartFile：欄位名、原始檔名、Content-Type、內容。",
   factHttpLabel: "HTTP 客戶端",
   factHttpText:
-    "Http.get 與 HttpClient 直接送出請求，keep-alive 連線可以接著用；接收迴圈（ServerTask）能跑在自己的執行緒上，所以客戶端與伺服器可以活在同一個程式裡。",
+    "Http.get 與 HttpClient 直接送出請求，keep-alive 連線可以接著用；接收迴圈（ServerTask）能跑在自己的執行緒上，所以客戶端與伺服器可以活在同一個程式裡。HTTP/2（循序單流，h2c 與 TLS ALPN `h2`）與 HTTP/3（QUIC over ngtcp2）也是程式庫裡的型別。",
   factWebSocketLabel: "WebSocket",
   factWebSocketText:
     "實作 WebSocketHandler、標上 @WebSocketMapping，就與 controller 一樣被宣告；WebSocketSession 是升級後的那條連線。",
   factThreadsLabel: "執行緒",
   factThreadsText:
-    "真正的作業系統執行緒、真正的 synchronized（含方法修飾子）與 Object.wait／notify，加上執行器、latch、原子型別與並行 map——後面這些全部是監視器，不是 lock-free。",
+    "真正的作業系統執行緒、真正的 synchronized（含方法修飾子）與 Object.wait／notify，加上執行器、latch、原子型別與並行 map——後面這些全部是監視器，不是 lock-free。`ForkJoinPool`（含 `RecursiveTask`／`RecursiveAction`）是真正的執行緒池，join 的工作者會幫著清佇列；它是 per-worker deque：擁有者取尾、空閒者從頭竊取，`parallel()` 的終端操作也走這個池；common pool 大小為 2，cancel 不中斷執行。",
   factJsonLabel: "JSON 綁定",
   factJsonText: "Gson 形狀，物件綁定由編譯器產生。",
   factGcLabel: "垃圾回收",
   factGcText: "C 執行期的保守式標記清除回收器，沒有任何虛擬機。",
+  factCharsetLabel: "字符集",
+  factCharsetText:
+    "`java.nio.charset.Charset` 與 `StandardCharsets` 涵蓋 JDK 列出的六種編碼——UTF-8、UTF-16、UTF-16BE、UTF-16LE、US-ASCII 與 ISO-8859-1。格式錯誤的輸入依 JDK 解碼器的方式取代；其他字符集名稱一律具名拒絕。",
+  factFileLabel: "檔案與通道",
+  factFileText:
+    "`FileChannel` 是以普通檔案描述子實作的隨機存取檔案（定位讀寫走 pread／pwrite），另外有 heap `ByteBuffer`、非阻斷 socket 與 datagram 通道，以及建在 poll(2) 上的 `Selector`。沒有直接 buffer 或記憶體映射，檔案鎖也不持有：`tryLock` 回 null。非同步 channel（`AsynchronousFileChannel`／`AsynchronousSocketChannel`）也在，handler 跑在 pool 執行緒上。",
+  factSseLabel: "伺服器送出事件",
+  factSseText:
+    "`EventSource` 客戶端在事件的空白行到達時就交付該事件，chunked 框格一次讀一個 chunk。它不會自己重連：`retry:` 會被解析並帶著，重連是呼叫者的迴圈。",
+  factSqlLabel: "JDBC 與 SQLite",
+  factSqlText:
+    "`DriverManager.getConnection(\"jdbc:sqlite:<path>\")` 開啟 SQLite——檔案路徑或 `:memory:`——並提供 `Connection`、`Statement`、`PreparedStatement` 與 `ResultSet`，交易直通 SQLite 的 BEGIN／COMMIT／ROLLBACK。只接受 `jdbc:sqlite:` URL；程式庫在執行期載入，缺少 libsqlite3 的地方（或 Windows）拿到的是具名 `SQLException`，不是一個默默的空資料庫。",
+  factTraceLabel: "堆疊追蹤",
+  factTraceText:
+    "`Throwable.getStackTrace()` 與 `printStackTrace()` 列出每幀的類別與方法，來自 C 呼叫堆疊。沒有檔案或行號可指——產生的程式是 C——所以每幀印成 `(Native Method)`，`getLineNumber()` 回 -2。",
   footerDocs: "文件",
   footerGithub: "GitHub",
   themeLabel: "切換淺色與深色主題",
@@ -156,13 +181,13 @@ const zhCN: Messages = {
     "用 Teyru 本身编写，与每个程序一起编译与检查：集合、Gson 形状的 JSON 绑定、正则表达式（环视、反向引用、具名组、占有量词、`\\p{...}`）、stream、时间与文本、地区化（每个 locale 的数字、货币与日期 pattern 读自 OpenJDK 21），以及四个数据格式——CSV、TOML 1.0、XML 1.0 与 YAML 1.2，各自拒绝它没实现的构造（XML 的 `DOCTYPE` 是防 XXE 的具名拒绝），以及执行器与同步器——`CompletableFuture`、`ReentrantReadWriteLock`、`Exchanger`、`Semaphore`、`CountDownLatch`，全部是监视器而不是 lock-free。",
   factDigestLabel: "摘要与字节",
   factDigestText:
-    "MessageDigest（MD5、SHA-1、SHA-224／256／384／512）、HMAC（`javax.crypto.Mac`）、系统 CSPRNG（`SecureRandom`）、`Cipher`（AES 的 ECB／CBC／CTR／GCM 与 RSA PKCS#1）、RSA `Signature` 验证、`KeyFactory`（X.509／PKCS#8）、CRC32 与 HexFormat 都在 Teyru 里实现，不链接 OpenSSL；缓冲与二进制数据流说 Java 的 modified UTF-8，还有一个 Scanner。",
+    "MessageDigest（MD5、SHA-1、SHA-224／256／384／512）、HMAC（`javax.crypto.Mac`）、系统 CSPRNG（`SecureRandom`）、`Cipher`（AES 的 ECB／CBC／CTR／GCM 与 RSA PKCS#1）、RSA `Signature` 签章与验证、`KeyFactory`（X.509／PKCS#8）、X.509 解析、验证与链验证（`CertificateFactory`／`X509Certificate`，RSA）与 JKS `KeyStore`（PKCS12 具名拒绝）、CRC32 与 HexFormat 都在 Teyru 里实现，不链接 OpenSSL；缓冲与二进制数据流说 Java 的 modified UTF-8，还有一个 Scanner。",
   factZipLabel: "压缩",
   factZipText:
     "deflate 与 gzip 以 Teyru 编写。level 0 的输出与 zlib 逐字节相同，两边也互通：它解得开 JDK 在 level 0、1、6、9 的输出，JDK 也解得开它的。诚实的那一半：level 6 大约比 zlib 大 1.5%、慢 2.8 倍（测量）——会去对的人自己也会发现。",
   factZoneLabel: "时区",
   factZoneText:
-    "ZoneId、ZoneOffset、ZoneRules 与 ZonedDateTime 以 Teyru 编写，读主机自己的 IANA 数据库——发行版换上新的时区就自动生效；没有 tzdata 的主机拿到的是具名拒绝，不是错误的偏移。它曾是标准库那份「少了什么」清单上的最后一条。",
+    "ZoneId、ZoneOffset、ZoneRules 与 ZonedDateTime 以 Teyru 编写，读主机自己的 IANA 数据库——发行版换上新的时区就自动生效；没有 tzdata 的主机拿到的是具名拒绝，不是错误的偏移。",
   factLombokLabel: "注解",
   factLombokText: "兼容 Lombok，在语义分析阶段展开成普通的成员。",
   factWebLabel: "Web 框架",
@@ -179,17 +204,32 @@ const zhCN: Messages = {
     "HttpRequest.multipart(name) 取回 multipart 表单里的那个部分，类型是 MultipartFile：字段名、原始文件名、Content-Type、内容。",
   factHttpLabel: "HTTP 客户端",
   factHttpText:
-    "Http.get 与 HttpClient 直接发出请求，keep-alive 连接可以接着用；接收循环（ServerTask）能跑在自己的线程上，所以客户端与服务器可以活在同一个程序里。",
+    "Http.get 与 HttpClient 直接发出请求，keep-alive 连接可以接着用；接收循环（ServerTask）能跑在自己的线程上，所以客户端与服务器可以活在同一个程序里。HTTP/2（顺序单流，h2c 与 TLS ALPN `h2`）与 HTTP/3（QUIC over ngtcp2）也一样是库里的类型。",
   factWebSocketLabel: "WebSocket",
   factWebSocketText:
     "实现 WebSocketHandler、标上 @WebSocketMapping，就和 controller 一样被声明；WebSocketSession 是升级后的那条连接。",
   factThreadsLabel: "线程",
   factThreadsText:
-    "真正的操作系统线程、真正的 synchronized（含方法修饰符）与 Object.wait／notify，加上执行器、latch、原子类型与并发 map——后面这些全部是监视器，不是 lock-free。",
+    "真正的操作系统线程、真正的 synchronized（含方法修饰符）与 Object.wait／notify，加上执行器、latch、原子类型与并发 map——后面这些全部是监视器，不是 lock-free。`ForkJoinPool`（含 `RecursiveTask`／`RecursiveAction`）是真正的工作池，join 的工作者会帮忙清队列；它是 per-worker deque：拥有者取尾、空闲者从头窃取，`parallel()` 的终端操作也走这个池；common pool 大小为 2，cancel 不中断执行。",
   factJsonLabel: "JSON 绑定",
   factJsonText: "Gson 形状，对象绑定由编译器生成。",
   factGcLabel: "垃圾回收",
   factGcText: "C 运行时的保守式标记清除回收器，没有任何虚拟机。",
+  factCharsetLabel: "字符集",
+  factCharsetText:
+    "`java.nio.charset.Charset` 与 `StandardCharsets` 涵盖 JDK 列出的六种编码——UTF-8、UTF-16、UTF-16BE、UTF-16LE、US-ASCII 与 ISO-8859-1。格式错误的输入按 JDK 解码器的方式替换；其他字符集名称一律具名拒绝。",
+  factFileLabel: "文件与通道",
+  factFileText:
+    "`FileChannel` 是以普通文件描述符实现随机访问文件（定位读写走 pread／pwrite），另外还有 heap `ByteBuffer`、非阻塞 socket 与 datagram 通道，以及建在 poll(2) 上的 `Selector`。没有直接 buffer 或内存映射，文件锁也不持有：`tryLock` 回 null。异步 channel（`AsynchronousFileChannel`／`AsynchronousSocketChannel`）也在，handler 跑在 pool 线程上。",
+  factSseLabel: "服务器送出事件",
+  factSseText:
+    "`EventSource` 客户端在事件的空行到达时就交付该事件，chunked 框架一次读一个 chunk。它不会自己重连：`retry:` 会被解析并带着，重连是调用者的循环。",
+  factSqlLabel: "JDBC 与 SQLite",
+  factSqlText:
+    "`DriverManager.getConnection(\"jdbc:sqlite:<path>\")` 打开 SQLite——文件路径或 `:memory:`——并提供 `Connection`、`Statement`、`PreparedStatement` 与 `ResultSet`，事务直通 SQLite 的 BEGIN／COMMIT／ROLLBACK。只接受 `jdbc:sqlite:` URL；库在运行期加载，缺少 libsqlite3 的地方（或 Windows）拿到的是具名 `SQLException`，不是一个默默的空数据库。",
+  factTraceLabel: "堆栈跟踪",
+  factTraceText:
+    "`Throwable.getStackTrace()` 与 `printStackTrace()` 列出每帧的类与方法，来自 C 调用栈。没有文件或行号可指——生成的程序是 C——所以每帧印成 `(Native Method)`，`getLineNumber()` 回 -2。",
   footerDocs: "文档",
   footerGithub: "GitHub",
   themeLabel: "切换浅色与深色主题",
@@ -220,13 +260,13 @@ const en: Messages = {
     "Written in Teyru itself — collections, Gson-shaped JSON, regular expressions (lookaround, backreferences, named groups, possessive quantifiers, `\\p{...}`), streams, time and text, locales (each locale's number, currency and date patterns read out of OpenJDK 21), and four data formats: CSV, TOML 1.0, XML 1.0 and YAML 1.2, each refusing what it does not implement (XML's `DOCTYPE` is a named refusal that closes the XXE hole), and executors and synchronizers — `CompletableFuture`, `ReentrantReadWriteLock`, `Exchanger`, `Semaphore`, `CountDownLatch`, all monitors rather than lock-free — compiled and checked together with every program.",
   factDigestLabel: "Digests and bytes",
   factDigestText:
-    "MessageDigest (MD5, SHA-1, SHA-224/256/384/512), HMAC (`javax.crypto.Mac`), the system CSPRNG (`SecureRandom`), `Cipher` (AES in ECB/CBC/CTR/GCM and RSA PKCS#1), RSA `Signature` verification, `KeyFactory` (X.509/PKCS#8), CRC32 and HexFormat are implemented in Teyru with no OpenSSL linked; the buffered and binary streams speak Java's modified UTF-8, and there is a Scanner too.",
+    "MessageDigest (MD5, SHA-1, SHA-224/256/384/512), HMAC (`javax.crypto.Mac`), the system CSPRNG (`SecureRandom`), `Cipher` (AES in ECB/CBC/CTR/GCM and RSA PKCS#1), RSA `Signature` signing and verification, `KeyFactory` (X.509/PKCS#8), X.509 parsing, verification and chain validation (`CertificateFactory`/`X509Certificate`, RSA) and a JKS `KeyStore` (PKCS#12 refused by name), CRC32 and HexFormat are implemented in Teyru with no OpenSSL linked; the buffered and binary streams speak Java's modified UTF-8, and there is a Scanner too.",
   factZipLabel: "Compression",
   factZipText:
     "Deflate and gzip are written in Teyru. Level 0 output is byte-identical to zlib's, and the two inter-operate both ways: it decodes the JDK's output at levels 0, 1, 6 and 9, and the JDK decodes its. The honest half: at level 6 it is about 1.5% larger and about 2.8x slower than zlib (measured) — anyone who checks will find that anyway.",
   factZoneLabel: "Time zones",
   factZoneText:
-    "ZoneId, ZoneOffset, ZoneRules and ZonedDateTime are written in Teyru over the host's own IANA database — a distribution that ships a new zone gets it for free, and a host with no tzdata gets a named refusal instead of a wrong offset. It was the last gap the standard library's own list had.",
+    "ZoneId, ZoneOffset, ZoneRules and ZonedDateTime are written in Teyru over the host's own IANA database — a distribution that ships a new zone gets it for free, and a host with no tzdata gets a named refusal instead of a wrong offset.",
   factLombokLabel: "Annotations",
   factLombokText: "Lombok-compatible, expanded into ordinary members during semantic analysis.",
   factWebLabel: "Web framework",
@@ -243,17 +283,32 @@ const en: Messages = {
     "HttpRequest.multipart(name) hands back the part a multipart form sent, as a MultipartFile: field name, original filename, content type, bytes.",
   factHttpLabel: "HTTP client",
   factHttpText:
-    "Http.get and HttpClient send real requests and reuse a keep-alive connection, and the accept loop (ServerTask) runs on a thread — a client and a server in one program.",
+    "Http.get and HttpClient send real requests and reuse a keep-alive connection, and the accept loop (ServerTask) runs on a thread — a client and a server in one program. HTTP/2 (sequential streams, h2c and TLS ALPN h2) and HTTP/3 (QUIC over ngtcp2) are library types too.",
   factWebSocketLabel: "WebSocket",
   factWebSocketText:
     "Implement WebSocketHandler and mark it @WebSocketMapping to have it declared like a controller; WebSocketSession is the connection after the upgrade.",
   factThreadsLabel: "Threads",
   factThreadsText:
-    "Real operating system threads, real synchronized (the method modifier too) and Object.wait/notify, plus executors, latches, atomics and a concurrent map — those last ones are monitors, not lock-free.",
+    "Real operating system threads, real synchronized (the method modifier too) and Object.wait/notify, plus executors, latches, atomics and a concurrent map — those last ones are monitors, not lock-free. `ForkJoinPool` with `RecursiveTask`/`RecursiveAction` is a real pool whose joining workers help drain the queue; it has per-worker deques (the owner takes the tail, thieves take the head), `parallel()` terminal operations run on it too, the common pool is sized 2, and cancel never interrupts.",
   factJsonLabel: "JSON binding",
   factJsonText: "Gson-shaped, with the object binding generated by the compiler.",
   factGcLabel: "Garbage collector",
   factGcText: "A C runtime with a conservative mark-and-sweep collector and no virtual machine.",
+  factCharsetLabel: "Charsets",
+  factCharsetText:
+    "`java.nio.charset.Charset` and `StandardCharsets` cover the six encodings the JDK names — UTF-8, UTF-16, UTF-16BE, UTF-16LE, US-ASCII and ISO-8859-1. Malformed input is replaced as the JDK's decoders replace it; any other charset name is refused by name.",
+  factFileLabel: "Files and channels",
+  factFileText:
+    "`FileChannel` is a random-access file over a plain descriptor (positioned reads and writes go through pread/pwrite), alongside heap `ByteBuffer`s, non-blocking socket and datagram channels and a `Selector` on poll(2). No direct buffers or memory mapping, and file locking is not held: `tryLock` answers null. Asynchronous channels (`AsynchronousFileChannel`/`AsynchronousSocketChannel`) are present too, handlers running on pool threads.",
+  factSseLabel: "Server-sent events",
+  factSseText:
+    "An `EventSource` client delivers each SSE event as its blank line arrives, chunked framing read a chunk at a time. It does not reconnect on its own: `retry:` is parsed and carried, and reconnecting is the caller's loop.",
+  factSqlLabel: "JDBC and SQLite",
+  factSqlText:
+    "`DriverManager.getConnection(\"jdbc:sqlite:<path>\")` opens SQLite — a file path or `:memory:` — with `Connection`, `Statement`, `PreparedStatement` and `ResultSet`, transactions passed through to SQLite's BEGIN/COMMIT/ROLLBACK. Only `jdbc:sqlite:` URLs are accepted, and the library is loaded at run time: where libsqlite3 is absent (or on Windows) the answer is a named `SQLException`, not a silent empty database.",
+  factTraceLabel: "Stack traces",
+  factTraceText:
+    "`Throwable.getStackTrace()` and `printStackTrace()` name the class and method of each frame, recovered from the C call stack. There is no file or line to name — generated code is C — so frames print as `(Native Method)` and `getLineNumber()` answers -2.",
   footerDocs: "Documentation",
   footerGithub: "GitHub",
   themeLabel: "Switch between the light and dark theme",
