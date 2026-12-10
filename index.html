@@ -155,22 +155,32 @@
             <dd data-i18n="factToolingText">
               A formatter (teyru fmt — idempotent, comments preserved), a language server
               (teyru lsp — TY-* diagnostics and go-to-definition), a test runner (teyru test —
-              @Test/Assert) and source-level debug information (-g — DWARF points back at the
-              .teyru). CI runs build, vet and the whole suite on every push and pull request,
-              with the CC=gcc leg once a day.
+              @Test/Assert, per-test stdout capture, a timeout that names the hung test,
+              `-run`/`-tag` selection), source-level debug information (-g — DWARF points back
+              at the .teyru) and a sampling CPU profiler (`Profiler` — SIGPROF sampling, also
+              armed at startup by `TEYRU_PROFILE`). CI runs build, vet and the whole suite on
+              every push and pull request, with the CC=gcc leg once a day.
             </dd>
           </div>
           <div class="fact">
             <dt data-i18n="factStdlibLabel">Standard library</dt>
             <dd data-i18n="factStdlibText">
-              Written in Teyru itself — collections, Gson-shaped JSON, regular expressions,
-              streams, time and text — and compiled and checked together with every program.
+              Written in Teyru itself — collections, Gson-shaped JSON, regular expressions
+              (lookaround, backreferences, named groups, possessive quantifiers, `\p{...}`),
+              streams, time and text, locales (each locale's number, currency and date patterns
+              read out of OpenJDK 21), legacy `Date`/`Calendar`/`GregorianCalendar`, `Collator`
+              and `BreakIterator`, `ResourceBundle` over .properties files, and four data
+              formats: CSV, TOML 1.0, XML 1.0 and YAML 1.2, each refusing what it does not
+              implement (XML's `DOCTYPE` is a named refusal that closes the XXE hole), and
+              executors and synchronizers — `CompletableFuture`, `ReentrantReadWriteLock`,
+              `Exchanger`, `Semaphore`, `CountDownLatch`, all monitors rather than lock-free —
+              compiled and checked together with every program.
             </dd>
           </div>
           <div class="fact">
             <dt data-i18n="factDigestLabel">Digests and bytes</dt>
             <dd data-i18n="factDigestText">
-              MessageDigest (MD5, SHA-1, SHA-224/256/384/512), HMAC (`javax.crypto.Mac`), the system CSPRNG (`SecureRandom`), `Cipher` (AES in ECB/CBC/CTR/GCM and RSA PKCS#1), RSA `Signature` signing and verification, `KeyFactory` (X.509/PKCS#8), X.509 certificate parsing (`CertificateFactory`/`X509Certificate` — the parsed fields of an RSA certificate; no chain verification and no KeyStore/PKCS#12), CRC32 and HexFormat are implemented in Teyru with no OpenSSL linked; the buffered and binary streams speak Java's modified UTF-8, and there is a Scanner too.
+              MessageDigest (MD5, SHA-1, SHA-224/256/384/512 and SHA-3-224/256/384/512), HMAC (`javax.crypto.Mac`), the system CSPRNG (`SecureRandom`), `Cipher` (AES in ECB/CBC/CTR/GCM and RSA PKCS#1), RSA `Signature` signing and verification, `KeyFactory` (X.509/PKCS#8), X.509 parsing, verification and chain validation (`CertificateFactory`/`X509Certificate`, RSA) and a `KeyStore` in both JKS and PKCS12 (modern and legacy schemes read, modern form written), CRC32 and HexFormat are implemented in Teyru with no OpenSSL linked; the buffered and binary streams speak Java's modified UTF-8, and there is a Scanner too.
             </dd>
           </div>
           <div class="fact">
@@ -233,7 +243,10 @@
             <dd data-i18n="factHttpText">
               Http.get and HttpClient send real requests and reuse a keep-alive connection,
               and the accept loop (ServerTask) runs on a thread — a client and a server in
-              one program.
+              one program. HTTP/2 is multiplexed: several streams in flight on one connection
+              (h2c, or TLS ALPN `h2`), flow control replenishing both windows with
+              WINDOW_UPDATE, trailers and HPACK. HTTP/3 (RFC 9114 framing and QPACK over QUIC
+              streams, ngtcp2 loaded at run time) is a library type too.
             </dd>
           </div>
           <div class="fact">
@@ -248,7 +261,7 @@
             <dd data-i18n="factThreadsText">
               Real operating system threads, real synchronized (the method modifier too) and
               Object.wait/notify, plus executors, latches, atomics and a concurrent map —
-              those last ones are monitors, not lock-free. `ForkJoinPool` with `RecursiveTask`/`RecursiveAction` is a real pool whose joining workers help drain the queue; it has one shared deque rather than per-worker deques with stealing, the common pool is sized 2, and cancel never interrupts.
+              those last ones are monitors, not lock-free. `ForkJoinPool` with `RecursiveTask`/`RecursiveAction` is a real pool whose joining workers help drain the queue; it has per-worker deques with work stealing (the owner takes the tail, thieves take the head), `parallel()` terminal operations run on it too, the common pool is sized 2, and cancel never interrupts.
             </dd>
           </div>
           <div class="fact">
@@ -260,25 +273,25 @@
           <div class="fact">
             <dt data-i18n="factFileLabel">Files and channels</dt>
             <dd data-i18n="factFileText">
-              `FileChannel` is a random-access file over a plain descriptor (positioned reads and writes go through pread/pwrite), alongside heap `ByteBuffer`s, non-blocking socket and datagram channels and a `Selector` on poll(2). No direct buffers or memory mapping, and file locking is not held: `tryLock` answers null.
+              `FileChannel` is a random-access file over a plain descriptor (positioned reads and writes go through pread/pwrite), alongside heap `ByteBuffer`s, non-blocking socket and datagram channels and a `Selector` on poll(2). No direct buffers or memory mapping. File locking is real advisory flock (`FileLock`, whole-file whatever range is named): `tryLock` answers null while another process holds it. Asynchronous channels (`AsynchronousFileChannel`/`AsynchronousSocketChannel`) are present too, handlers running on pool threads.
             </dd>
           </div>
           <div class="fact">
             <dt data-i18n="factSseLabel">Server-sent events</dt>
             <dd data-i18n="factSseText">
-              An `EventSource` client delivers each SSE event as its blank line arrives, chunked framing read a chunk at a time. It does not reconnect on its own: `retry:` is parsed and carried, and reconnecting is the caller's loop.
+              An `EventSource` client delivers each SSE event as its blank line arrives, chunked framing read a chunk at a time. It does not reconnect on its own: `retry:` is parsed and carried, and reconnecting is the caller's loop. The server half (`SseServer`/`SseServerConnection`) writes events to one connection at a time.
             </dd>
           </div>
           <div class="fact">
             <dt data-i18n="factSqlLabel">JDBC and SQLite</dt>
             <dd data-i18n="factSqlText">
-              `DriverManager.getConnection("jdbc:sqlite:&lt;path&gt;")` opens SQLite — a file path or `:memory:` — with `Connection`, `Statement`, `PreparedStatement` and `ResultSet`, transactions passed through to SQLite's BEGIN/COMMIT/ROLLBACK. Only `jdbc:sqlite:` URLs are accepted, and the library is loaded at run time: where libsqlite3 is absent (or on Windows) the answer is a named `SQLException`, not a silent empty database.
+              `DriverManager.getConnection("jdbc:sqlite:&lt;path&gt;")` opens SQLite — a file path or `:memory:` — with `Connection`, `Statement`, `PreparedStatement` and `ResultSet`, transactions passed through to SQLite's BEGIN/COMMIT/ROLLBACK. On top sit a bounded connection pool (`SimplePool`), versioned migrations (`Migrator`) and a small annotation ORM (`@Table`/`@Id`/`@Column` — insert, update and delete by id, find by id/all, bound parameters only). Only `jdbc:sqlite:` URLs are accepted, and the library is loaded at run time: where libsqlite3 is absent (or on Windows) the answer is a named `SQLException`, not a silent empty database.
             </dd>
           </div>
           <div class="fact">
             <dt data-i18n="factTraceLabel">Stack traces</dt>
             <dd data-i18n="factTraceText">
-              `Throwable.getStackTrace()` and `printStackTrace()` name the class and method of each frame, recovered from the C call stack. There is no file or line to name — generated code is C — so frames print as `(Native Method)` and `getLineNumber()` answers -2.
+              `Throwable.getStackTrace()` and `printStackTrace()` name the class and method of each frame, recovered from the C call stack. In `-g` builds the generated C's #line regions resolve each frame to the real .teyru file and line; without debug information frames print as `(Native Method)` and `getLineNumber()` answers -2.
             </dd>
           </div>
           <div class="fact">
