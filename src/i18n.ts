@@ -5,13 +5,11 @@ export type Lang = (typeof LANGS)[number];
 
 export type MessageKey =
   | "description"
-  | "tagline"
   | "docsCta"
   | "installLabel"
   | "requiresNote"
   | "copy"
   | "copied"
-  | "factsTitle"
   | "factNativeLabel"
   | "factNativeText"
   | "factBackendLabel"
@@ -57,7 +55,6 @@ export type MessageKey =
   | "factTraceLabel"
   | "factTraceText"
   | "footerDocs"
-  | "footerGithub"
   | "themeLabel"
   | "langLabel";
 
@@ -78,20 +75,20 @@ export const LANG_OG_LOCALES: Readonly<Record<Lang, string>> = {
 };
 
 /** Shown in the footer; a command, so it is identical in every locale. */
-export const INSTALL_COMMAND = "go install github.com/teyru-lang/Teyru/cmd/teyru@latest";
+export const INSTALL_COMMAND =
+  "go install github.com/teyru-lang/Teyru/cmd/teyru@latest";
 
 const zhTW: Messages = {
   description:
     "Teyru 是一門 Java 形狀的程式語言，直接編譯成原生執行檔：.teyru 原始碼經由 Go 編譯器與 C 交給 clang/LLVM。沒有 JVM，沒有 bytecode。",
-  tagline: "Java 形狀的語言，直接編譯成原生執行檔。沒有 JVM，沒有 bytecode。",
   docsCta: "閱讀文件",
   installLabel: "安裝編譯器",
   requiresNote: "需要 Go，以及 clang 或 gcc。",
   copy: "複製",
   copied: "已複製",
-  factsTitle: "它是什麼",
   factNativeLabel: "原生執行檔",
-  factNativeText: "經由 Go 前端、產生的 C 與 clang/LLVM，編成原生執行檔——沒有 JVM，沒有 bytecode。",
+  factNativeText:
+    "經由 Go 前端、產生的 C 與 clang/LLVM，編成原生執行檔——沒有 JVM，沒有 bytecode。",
   factBackendLabel: "後端與平台",
   factBackendText:
     "C 後端是預設；LLVM 後端（--backend=llvm）產生程式自己的 LLVM IR 模組，對它降不下去的建構直接指名拒絕，而不是退回 C。Windows x86-64 編得起來也跑得起來：2026-10-20 量 318 支測試程式，302 支在 Wine 下逐位元組相同、11 支因碰到 TLS 無法連結（具名拒絕，沒有 OpenSSL）、4 支因 Windows 沒有 ucontext 而跳過虛擬執行緒、1 支因 NTFS 檔名跳過，0 支不符；Linux arm64 在 qemu 下跑過整套；macOS 只到「編譯並連結」——這裡沒有 macOS，沒有任何程式在它上面跑過。",
@@ -148,12 +145,11 @@ const zhTW: Messages = {
     "`EventSource` 客戶端在事件的空白行到達時就交付該事件，chunked 框格一次讀一個 chunk。它不會自己重連：`retry:` 會被解析並帶著，重連是呼叫者的迴圈。伺服器那一半（`SseServer`／`SseServerConnection`）一次寫給一條連線。",
   factSqlLabel: "JDBC 與 SQLite",
   factSqlText:
-    "`DriverManager.getConnection(\"jdbc:sqlite:<path>\")` 開啟 SQLite——檔案路徑或 `:memory:`——並提供 `Connection`、`Statement`、`PreparedStatement` 與 `ResultSet`，交易直通 SQLite 的 BEGIN／COMMIT／ROLLBACK。其上有界連線池（`SimplePool`）、版本化 migration（`Migrator`）與小型標註 ORM（`@Table`／`@Id`／`@Column`——依 id 新增、更新、刪除，依 id／全部查詢，參數只用綁定的）。只接受 `jdbc:sqlite:` URL；程式庫在執行期載入，缺少 libsqlite3 的地方（或 Windows）拿到的是具名 `SQLException`，不是一個默默的空資料庫。",
+    '`DriverManager.getConnection("jdbc:sqlite:<path>")` 開啟 SQLite——檔案路徑或 `:memory:`——並提供 `Connection`、`Statement`、`PreparedStatement` 與 `ResultSet`，交易直通 SQLite 的 BEGIN／COMMIT／ROLLBACK。其上有界連線池（`SimplePool`）、版本化 migration（`Migrator`）與小型標註 ORM（`@Table`／`@Id`／`@Column`——依 id 新增、更新、刪除，依 id／全部查詢，參數只用綁定的）。只接受 `jdbc:sqlite:` URL；程式庫在執行期載入，缺少 libsqlite3 的地方（或 Windows）拿到的是具名 `SQLException`，不是一個默默的空資料庫。',
   factTraceLabel: "堆疊追蹤",
   factTraceText:
     "`Throwable.getStackTrace()` 與 `printStackTrace()` 列出每幀的類別與方法，來自 C 呼叫堆疊。在 `-g` 建構裡，產生的 C 的 #line 區域讓每幀對回真的 .teyru 檔案與行號；沒有除錯資訊時每幀印成 `(Native Method)`，`getLineNumber()` 回 -2。",
   footerDocs: "文件",
-  footerGithub: "GitHub",
   themeLabel: "切換淺色與深色主題",
   langLabel: "語言",
 };
@@ -161,15 +157,14 @@ const zhTW: Messages = {
 const zhCN: Messages = {
   description:
     "Teyru 是一门 Java 形状的编程语言，直接编译成原生可执行文件：.teyru 源码经由 Go 编译器与 C 交给 clang/LLVM。没有 JVM，没有字节码。",
-  tagline: "Java 形状的语言，直接编译成原生可执行文件。没有 JVM，没有字节码。",
   docsCta: "阅读文档",
   installLabel: "安装编译器",
   requiresNote: "需要 Go，以及 clang 或 gcc。",
   copy: "复制",
   copied: "已复制",
-  factsTitle: "它是什么",
   factNativeLabel: "原生可执行文件",
-  factNativeText: "经由 Go 前端、生成的 C 与 clang/LLVM，编译成原生可执行文件——没有 JVM，没有字节码。",
+  factNativeText:
+    "经由 Go 前端、生成的 C 与 clang/LLVM，编译成原生可执行文件——没有 JVM，没有字节码。",
   factBackendLabel: "后端与平台",
   factBackendText:
     "C 后端是默认；LLVM 后端（--backend=llvm）生成程序自己的 LLVM IR 模块，对它降不下去的构造直接指名拒绝，而不是退回 C。Windows x86-64 编得起来也跑得起来：2026-10-20 测 318 支测试程序，302 支在 Wine 下逐字节相同、11 支因碰到 TLS 无法链接（具名拒绝，没有 OpenSSL）、4 支因 Windows 没有 ucontext 而跳过虚拟线程、1 支因 NTFS 文件名跳过，0 支不符；Linux arm64 在 qemu 下跑过整套；macOS 只到「编译并链接」——这里没有 macOS，没有任何程序在它上面跑过。",
@@ -226,12 +221,11 @@ const zhCN: Messages = {
     "`EventSource` 客户端在事件的空行到达时就交付该事件，chunked 框架一次读一个 chunk。它不会自己重连：`retry:` 会被解析并带着，重连是调用者的循环。服务器那一半（`SseServer`／`SseServerConnection`）一次写给一条连接。",
   factSqlLabel: "JDBC 与 SQLite",
   factSqlText:
-    "`DriverManager.getConnection(\"jdbc:sqlite:<path>\")` 打开 SQLite——文件路径或 `:memory:`——并提供 `Connection`、`Statement`、`PreparedStatement` 与 `ResultSet`，事务直通 SQLite 的 BEGIN／COMMIT／ROLLBACK。其上有界连接池（`SimplePool`）、版本化 migration（`Migrator`）与小型注解 ORM（`@Table`／`@Id`／`@Column`——按 id 新增、更新、删除，按 id／全部查询，参数只用绑定的）。只接受 `jdbc:sqlite:` URL；库在运行期加载，缺少 libsqlite3 的地方（或 Windows）拿到的是具名 `SQLException`，不是一个默默的空数据库。",
+    '`DriverManager.getConnection("jdbc:sqlite:<path>")` 打开 SQLite——文件路径或 `:memory:`——并提供 `Connection`、`Statement`、`PreparedStatement` 与 `ResultSet`，事务直通 SQLite 的 BEGIN／COMMIT／ROLLBACK。其上有界连接池（`SimplePool`）、版本化 migration（`Migrator`）与小型注解 ORM（`@Table`／`@Id`／`@Column`——按 id 新增、更新、删除，按 id／全部查询，参数只用绑定的）。只接受 `jdbc:sqlite:` URL；库在运行期加载，缺少 libsqlite3 的地方（或 Windows）拿到的是具名 `SQLException`，不是一个默默的空数据库。',
   factTraceLabel: "堆栈跟踪",
   factTraceText:
     "`Throwable.getStackTrace()` 与 `printStackTrace()` 列出每帧的类与方法，来自 C 调用栈。在 `-g` 构建里，生成的 C 的 #line 区域让每帧对回真的 .teyru 文件与行号；没有调试信息时每帧印成 `(Native Method)`，`getLineNumber()` 回 -2。",
   footerDocs: "文档",
-  footerGithub: "GitHub",
   themeLabel: "切换浅色与深色主题",
   langLabel: "语言",
 };
@@ -239,19 +233,17 @@ const zhCN: Messages = {
 const en: Messages = {
   description:
     "Teyru is a language in the shape of Java that compiles straight to a native executable. No JVM, no bytecode.",
-  tagline: "A Java-shaped language that compiles to a native binary. No JVM, no bytecode.",
   docsCta: "Read the documentation",
   installLabel: "Install the compiler",
   requiresNote: "Requires Go and clang or gcc.",
   copy: "Copy",
   copied: "Copied",
-  factsTitle: "What it is",
   factNativeLabel: "Native binary",
   factNativeText:
     "Compiled through a Go front end, generated C and clang/LLVM into a native executable — no JVM, no bytecode.",
   factBackendLabel: "Back ends and platforms",
   factBackendText:
-    "The C back end is the default; the LLVM back end (--backend=llvm) emits the program's own module and names what it cannot lower instead of falling back. Windows x86-64 builds and runs — of 318 test programs measured 2026-10-20, 302 are byte-identical under Wine, 11 cannot be linked for reaching TLS (refused by name, no OpenSSL), 4 skip because Windows has no ucontext for virtual threads and 1 skips for an NTFS file name, with 0 mismatches; Linux arm64 has run the whole suite under qemu; macOS only reaches \"compile and link\" — there is no macOS here and nothing has run on it.",
+    'The C back end is the default; the LLVM back end (--backend=llvm) emits the program\'s own module and names what it cannot lower instead of falling back. Windows x86-64 builds and runs — of 318 test programs measured 2026-10-20, 302 are byte-identical under Wine, 11 cannot be linked for reaching TLS (refused by name, no OpenSSL), 4 skip because Windows has no ucontext for virtual threads and 1 skips for an NTFS file name, with 0 mismatches; Linux arm64 has run the whole suite under qemu; macOS only reaches "compile and link" — there is no macOS here and nothing has run on it.',
   factToolingLabel: "Tooling",
   factToolingText:
     "A formatter (teyru fmt — idempotent, comments preserved), a language server (teyru lsp — TY-* diagnostics and go-to-definition), a test runner (teyru test — @Test/Assert, per-test stdout capture, a timeout that names the hung test, `-run`/`-tag` selection), source-level debug information (-g — DWARF points back at the .teyru) and a sampling CPU profiler (`Profiler` — SIGPROF sampling, also armed at startup by `TEYRU_PROFILE`). CI runs build, vet and the whole suite on every push and pull request; the CC=gcc leg runs in `make ci` at release time.",
@@ -268,7 +260,8 @@ const en: Messages = {
   factZoneText:
     "ZoneId, ZoneOffset, ZoneRules and ZonedDateTime are written in Teyru over the host's own IANA database — a distribution that ships a new zone gets it for free, and a host with no tzdata gets a named refusal instead of a wrong offset.",
   factLombokLabel: "Annotations",
-  factLombokText: "Lombok-compatible, expanded into ordinary members during semantic analysis.",
+  factLombokText:
+    "Lombok-compatible, expanded into ordinary members during semantic analysis.",
   factWebLabel: "Web framework",
   factWebText:
     "A Spring-shaped container and web layer over an HTTP/1.1 server: SpringApplication.run reads application.properties, @ConfigurationProperties binds it, @Profile picks beans, and advice, interceptors, static files and CORS are all there — with the routes compiled.",
@@ -291,9 +284,11 @@ const en: Messages = {
   factThreadsText:
     "Real operating system threads, real synchronized (the method modifier too) and Object.wait/notify, plus executors, latches, atomics and a concurrent map — those last ones are monitors, not lock-free. `ForkJoinPool` with `RecursiveTask`/`RecursiveAction` is a real pool whose joining workers help drain the queue; it has per-worker deques (the owner takes the tail, thieves take the head), `parallel()` terminal operations run on it too, the common pool is sized 2, and cancel never interrupts.",
   factJsonLabel: "JSON binding",
-  factJsonText: "Gson-shaped, with the binding reading the class at run time via reflection, as Gson does.",
+  factJsonText:
+    "Gson-shaped, with the binding reading the class at run time via reflection, as Gson does.",
   factGcLabel: "Garbage collector",
-  factGcText: "A C runtime with a conservative mark-and-sweep collector and no virtual machine.",
+  factGcText:
+    "A C runtime with a conservative mark-and-sweep collector and no virtual machine.",
   factCharsetLabel: "Charsets",
   factCharsetText:
     "`java.nio.charset.Charset` and `StandardCharsets` cover the six encodings the JDK names — UTF-8, UTF-16, UTF-16BE, UTF-16LE, US-ASCII and ISO-8859-1. Malformed input is replaced as the JDK's decoders replace it; any other charset name is refused by name.",
@@ -305,12 +300,11 @@ const en: Messages = {
     "An `EventSource` client delivers each SSE event as its blank line arrives, chunked framing read a chunk at a time. It does not reconnect on its own: `retry:` is parsed and carried, and reconnecting is the caller's loop. The server half (`SseServer`/`SseServerConnection`) writes events to one connection at a time.",
   factSqlLabel: "JDBC and SQLite",
   factSqlText:
-    "`DriverManager.getConnection(\"jdbc:sqlite:<path>\")` opens SQLite — a file path or `:memory:` — with `Connection`, `Statement`, `PreparedStatement` and `ResultSet`, transactions passed through to SQLite's BEGIN/COMMIT/ROLLBACK. On top sit a bounded connection pool (`SimplePool`), versioned migrations (`Migrator`) and a small annotation ORM (`@Table`/`@Id`/`@Column` — insert, update and delete by id, find by id/all, bound parameters only). Only `jdbc:sqlite:` URLs are accepted, and the library is loaded at run time: where libsqlite3 is absent (or on Windows) the answer is a named `SQLException`, not a silent empty database.",
+    '`DriverManager.getConnection("jdbc:sqlite:<path>")` opens SQLite — a file path or `:memory:` — with `Connection`, `Statement`, `PreparedStatement` and `ResultSet`, transactions passed through to SQLite\'s BEGIN/COMMIT/ROLLBACK. On top sit a bounded connection pool (`SimplePool`), versioned migrations (`Migrator`) and a small annotation ORM (`@Table`/`@Id`/`@Column` — insert, update and delete by id, find by id/all, bound parameters only). Only `jdbc:sqlite:` URLs are accepted, and the library is loaded at run time: where libsqlite3 is absent (or on Windows) the answer is a named `SQLException`, not a silent empty database.',
   factTraceLabel: "Stack traces",
   factTraceText:
     "`Throwable.getStackTrace()` and `printStackTrace()` name the class and method of each frame, recovered from the C call stack. In `-g` builds the generated C's #line regions resolve each frame to the real .teyru file and line; without debug information frames print as `(Native Method)` and `getLineNumber()` answers -2.",
   footerDocs: "Documentation",
-  footerGithub: "GitHub",
   themeLabel: "Switch between the light and dark theme",
   langLabel: "Language",
 };
@@ -321,14 +315,8 @@ export const MESSAGES: Readonly<Record<Lang, Messages>> = {
   en,
 };
 
-export const MESSAGE_KEYS: readonly MessageKey[] = Object.keys(en) as MessageKey[];
-
 export function isLang(value: string): value is Lang {
   return (LANGS as readonly string[]).includes(value);
-}
-
-export function isMessageKey(value: string): value is MessageKey {
-  return (MESSAGE_KEYS as readonly string[]).includes(value);
 }
 
 const STORAGE_KEY = "teyru:lang";
@@ -359,7 +347,9 @@ export function detectLang(languages: readonly string[]): Lang {
     const tag = raw.toLowerCase();
     if (tag === "zh" || tag.startsWith("zh-")) {
       const [, scriptOrRegion] = tag.split("-", 2);
-      return scriptOrRegion === "hans" || scriptOrRegion === "cn" || scriptOrRegion === "sg"
+      return scriptOrRegion === "hans" ||
+        scriptOrRegion === "cn" ||
+        scriptOrRegion === "sg"
         ? "zh-CN"
         : "zh-TW";
     }

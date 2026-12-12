@@ -1,0 +1,121 @@
+@import "tailwindcss";
+@custom-variant dark (&:where([data-theme=dark], [data-theme=dark] *));
+@theme inline {
+  --font-sans: var(--font-geist-sans), system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), monospace;
+  --color-ink: var(--fg);
+  --color-paper: var(--bg);
+  --color-panel: var(--surface);
+  --color-muted: var(--secondary);
+  --color-accent: var(--brand);
+  --color-wash: var(--section);
+}
+:root {
+  --bg: #fffefa;
+  --surface: #fff;
+  --fg: #1d1e20;
+  --secondary: #565859;
+  --line: #deded8;
+  --brand: #d53a0a;
+  --section: #f5f4ef;
+}
+[data-theme="dark"] {
+  --bg: #131415;
+  --surface: #1e1f21;
+  --fg: #f8f6ef;
+  --secondary: #bababc;
+  --line: #363738;
+  --brand: #ff8252;
+  --section: #18191b;
+}
+@layer base {
+  * {
+    border-color: var(--line);
+  }
+  body {
+    @apply bg-paper text-ink font-sans antialiased;
+  }
+  button,
+  a {
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+  }
+  button {
+    cursor: pointer;
+    user-select: none;
+  }
+  a,
+  button {
+    transition:
+      color 0.15s,
+      background-color 0.15s,
+      transform 0.15s;
+  }
+  a:active,
+  button:active {
+    transform: scale(0.98);
+  }
+  :focus-visible {
+    outline: 2px solid var(--brand);
+    outline-offset: 4px;
+  }
+  h1 {
+    font-size: clamp(2.35rem, 10.9vw, 4.85rem);
+    letter-spacing: -0.068em;
+    line-height: 1.035;
+  }
+  h1:lang(zh) {
+    font-size: clamp(1.9rem, 9vw, 4rem);
+    line-height: 1.24;
+    letter-spacing: -0.055em;
+  }
+  h2 {
+    @apply font-semibold text-3xl md:text-4xl tracking-tight;
+  }
+  @media (hover: hover) {
+    nav a:hover {
+      color: var(--brand);
+    }
+  }
+  @media (min-width: 1024px) {
+    h1 {
+      font-size: clamp(3.7rem, 5.7vw, 4.85rem);
+    }
+    h1:lang(zh) {
+      font-size: clamp(3rem, 4.7vw, 4rem);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    button,
+    a {
+      transition: none;
+    }
+    button:active,
+    a:active {
+      transform: none;
+    }
+  }
+}
+@layer components {
+  .wrap {
+    @apply mx-auto w-[90%] max-w-[1160px];
+  }
+  .control {
+    @apply inline-flex items-center justify-center min-h-11 rounded-lg hover:bg-current/10;
+  }
+  .action {
+    @apply inline-flex items-center justify-center h-12 px-5 gap-3 font-medium rounded-xl hover:shadow-md;
+  }
+  .eyebrow {
+    @apply inline-flex items-center gap-2 text-accent font-mono text-xs font-medium uppercase tracking-widest;
+  }
+  .blueprint {
+    background: radial-gradient(
+        circle,
+        color-mix(in srgb, currentColor 16%, transparent) 1px,
+        transparent 1.2px
+      )
+      center/18px 18px;
+    mask-image: radial-gradient(ellipse 70% 65%, black 75%, transparent);
+  }
+}

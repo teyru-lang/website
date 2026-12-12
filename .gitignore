@@ -1,2 +1,8 @@
 node_modules/
 dist/
+.next/
+next-env.d.ts
+*.tsbuildinfo
+.wrangler/
+test-results/
+playwright-report/
