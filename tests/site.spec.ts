@@ -23,6 +23,7 @@ test("localized links, preferences and all topic groups", async ({ page }) => {
   await page.reload();
   await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
   await expect(page.locator("html")).toHaveAttribute("lang", "zh-TW");
+  await expect(page).toHaveTitle("Teyru — Java 語法，原生執行檔。");
   let count = 0;
   for (const group of await page.locator("[aria-pressed]").all()) {
     await group.click();

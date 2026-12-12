@@ -6,7 +6,6 @@ import { MESSAGES } from "../i18n";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Teyru — Native programming language",
   description: MESSAGES.en.description,
   alternates: { canonical: "https://teyru.dev/" },
   openGraph: {

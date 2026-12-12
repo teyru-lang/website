@@ -269,7 +269,6 @@ export function Home({
   useEffect(() => setLang(storedLang() ?? detectLang(navigator.languages)), []);
   useEffect(() => {
     document.documentElement.lang = lang;
-    document.title = `Teyru — ${w.first} ${w.second}`;
     for (const el of document.querySelectorAll<HTMLMetaElement>(
       'meta[name="description"],meta[property="og:description"]',
     ))
@@ -277,7 +276,7 @@ export function Home({
     document
       .querySelector<HTMLMetaElement>('meta[property="og:locale"]')
       ?.setAttribute("content", LANG_OG_LOCALES[lang]);
-  }, [lang, t, w]);
+  }, [lang, t]);
   const links = (
     <>
       <a href={docs} hrefLang={lang}>
@@ -292,6 +291,7 @@ export function Home({
   );
   return (
     <div id="top">
+      <title>{`Teyru — ${w.first}${lang === "en" ? " " : ""}${w.second}`}</title>
       <header className="border-b">
         <div className="wrap flex items-center justify-between h-19">
           <Brand />
