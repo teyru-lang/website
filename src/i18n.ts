@@ -355,22 +355,17 @@ export function persistLang(lang: Lang): void {
  * Traditional Chinese wins for a bare `zh` because it is the source language.
  */
 export function detectLang(languages: readonly string[]): Lang {
-  let sawBareChinese = false;
   for (const raw of languages) {
     const tag = raw.toLowerCase();
     if (tag === "zh" || tag.startsWith("zh-")) {
-      if (/(hant|-tw|-hk|-mo)/.test(tag)) {
-        return "zh-TW";
-      }
-      if (/(hans|-cn|-sg)/.test(tag)) {
-        return "zh-CN";
-      }
-      sawBareChinese = true;
-      continue;
+      const [, scriptOrRegion] = tag.split("-", 2);
+      return scriptOrRegion === "hans" || scriptOrRegion === "cn" || scriptOrRegion === "sg"
+        ? "zh-CN"
+        : "zh-TW";
     }
     if (tag === "en" || tag.startsWith("en-")) {
       return "en";
     }
   }
-  return sawBareChinese ? "zh-TW" : "en";
+  return "en";
 }

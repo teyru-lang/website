@@ -74,10 +74,9 @@ npm ci && npm run build
 npx wrangler pages deploy dist --project-name=teyru --branch=main
 ```
 
-With a token in the environment instead, `CLOUDFLARE_API_TOKEN=... ` in front of the
-same command. GitHub Actions is disabled for this organisation and there is no
-workflow file in the repository, so a push builds nothing anywhere; the gate for a
-change is `npm run build` here, which type-checks every locale's dictionary.
+This repository has no deployment workflow. `npm run build` type-checks every
+locale's dictionary. Verify the documentation links in both the hero and footer:
+they follow the selected language, with no path prefix for `zh-TW`.
 
 The first deployment is what makes `teyru.dev` serve; before one exists the domain
 answers with an error because the project is empty.

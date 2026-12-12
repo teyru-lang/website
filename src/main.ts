@@ -41,6 +41,11 @@ function applyLang(lang: Lang): void {
   }
 
   document.documentElement.lang = lang;
+  const docsPrefix = lang === "zh-TW" ? "" : `/${lang}`;
+  for (const link of document.querySelectorAll<HTMLAnchorElement>("a[data-docs]")) {
+    link.href = `https://docs.teyru.dev${docsPrefix}/docs`;
+    link.hreflang = lang;
+  }
   for (const selector of [
     'meta[name="description"]',
     'meta[property="og:description"]',
